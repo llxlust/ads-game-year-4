@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Candy Match-3 Game</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Comic Sans MS", "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        overflow: hidden;
+      }
+
+      .menu-screen {
+        text-align: center;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 30px;
+        padding: 50px 40px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        max-width: 500px;
+        width: 100%;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .menu-screen h1 {
+        background: linear-gradient(135deg, #ff6ec4, #7873f5);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 4em;
+        margin-bottom: 20px;
+      }
+
+      .menu-screen p {
+        font-size: 1.2em;
+        color: #666;
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+
+      .menu-screen .feature {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 15px;
+        margin: 15px 0;
+        font-weight: bold;
+      }
+
+      .play-button {
+        padding: 20px 60px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.5em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        background: linear-gradient(135deg, #ff6ec4 0%, #7873f5 100%);
+        color: white;
+        margin-top: 20px;
+        animation: pulse 2s infinite;
+      }
+
+      .play-button:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .game-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 30px;
+        padding: 30px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        max-width: 600px;
+        width: 100%;
+        display: none;
+      }
+
+      .game-container.active {
+        display: block;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      h1 {
+        text-align: center;
+        background: linear-gradient(135deg, #ff6ec4, #7873f5);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 15px;
+        font-size: 3em;
+      }
+
+      .info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding: 20px;
+        background: linear-gradient(135deg, #ff6ec4 0%, #7873f5 100%);
+        border-radius: 15px;
+        color: white;
+        font-weight: bold;
+      }
+
+      .score,
+      .moves {
+        font-size: 1.3em;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .score span,
+      .moves span {
+        font-size: 1.5em;
+        margin-top: 5px;
+      }
+
+      .canvas-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto 20px;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        cursor: pointer;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      .controls {
+        text-align: center;
+      }
+
+      button {
+        padding: 15px 40px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.2em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        background: linear-gradient(135deg, #ff6ec4 0%, #7873f5 100%);
+        color: white;
+      }
+
+      button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+
+      button:active {
+        transform: translateY(-1px);
+      }
+
+      .cta-popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        background: white;
+        padding: 40px;
+        border-radius: 30px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        z-index: 2000;
+        max-width: 400px;
+        width: 90%;
+        transition: transform 0.3s ease;
+      }
+
+      .cta-popup.show {
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      .cta-popup h2 {
+        color: #ff6ec4;
+        font-size: 2.5em;
+        margin-bottom: 20px;
+      }
+
+      .cta-popup p {
+        font-size: 1.2em;
+        color: #666;
+        margin-bottom: 25px;
+        line-height: 1.6;
+      }
+
+      .cta-button {
+        background: linear-gradient(135deg, #ff6ec4 0%, #7873f5 100%);
+        color: white;
+        padding: 18px 50px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.3em;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        margin: 5px;
+      }
+
+      .cta-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+      }
+
+      .close-cta {
+        background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        margin-top: 10px;
+      }
+
+      .tutorial-highlight {
+        position: absolute;
+        pointer-events: none;
+        border: 4px solid #ff6ec4;
+        border-radius: 10px;
+        box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.7), 0 0 30px #ff6ec4;
+        animation: shrink 3s ease-out forwards;
+        z-index: 1500;
+      }
+
+      @keyframes shrink {
+        0% {
+          transform: scale(2);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+
+      .tutorial-text {
+        position: absolute;
+        color: white;
+        font-size: 2em;
+        font-weight: bold;
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        z-index: 1501;
+        animation: bounce 1s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .particle {
+        position: absolute;
+        pointer-events: none;
+        font-size: 24px;
+        font-weight: bold;
+        animation: float-up 1s ease-out forwards;
+      }
+
+      @keyframes float-up {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-100px) scale(1.5);
+        }
+      }
+
+      .combo-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 4em;
+        font-weight: bold;
+        color: #ff6ec4;
+        text-shadow: 0 0 20px #fff, 0 0 40px #ff6ec4;
+        animation: combo-pop 0.8s ease-out forwards;
+        pointer-events: none;
+        z-index: 100;
+      }
+
+      @keyframes combo-pop {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+
+      .explosion {
+        position: absolute;
+        pointer-events: none;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 1) 0%,
+          rgba(255, 110, 196, 0) 70%
+        );
+        animation: explode 0.6s ease-out forwards;
+      }
+
+      @keyframes explode {
+        0% {
+          transform: scale(0);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(3);
+          opacity: 0;
+        }
+      }
+
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        z-index: 1999;
+      }
+
+      .overlay.show {
+        display: block;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="menu-screen" id="menuScreen">
+      <h1>🍬 Candy Crush</h1>
+      <p>Match 3 or more candies to score points!</p>
+
+      <div class="feature">🌈 Rainbow Candy destroys all matching types!</div>
+      <div class="feature">💥 Match 4+ for COMBO bonuses!</div>
+      <div class="feature">🎯 Complete in 30 moves!</div>
+
+      <button class="play-button" onclick="startGame()">▶️ PLAY NOW</button>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+      <h1>🍬 Candy Crush</h1>
+      <div class="info">
+        <div class="score">
+          SCORE
+          <span id="scoreCount">0</span>
+        </div>
+        <div class="moves">
+          MOVES
+          <span id="moveCount">30</span>
+        </div>
+      </div>
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+      <div class="controls">
+        <button onclick="backToMenu()">🏠 Menu</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ctaOverlay"></div>
+    <div class="cta-popup" id="ctaPopup">
+      <h2>🎉 Having Fun?</h2>
+      <p>Download our app for MORE levels, power-ups, and daily rewards!</p>
+      <button class="cta-button" onclick="downloadApp()">
+        📱 Download Now
+      </button>
+      <button class="cta-button close-cta" onclick="closeCTA()" id="ctaBtn">
+        Continue Playing
+      </button>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const gridSize = 8;
+      const candyTypes = ["🍬", "🍭", "🍫", "🍩", "🍪", "🧁"];
+      const SPECIAL_CANDY = "🌈";
+      let tileSize;
+      let grid = [];
+      let selectedCandy = null;
+      let score = 0;
+      let moves = 30;
+      let isAnimating = false;
+      let gameStartTime = null;
+      let ctaShown = false;
+      let tutorialShown = false;
+      let isGameStart = false;
+      function initCanvas() {
+        const size = Math.min(500, window.innerWidth - 80);
+        canvas.width = size;
+        canvas.height = size;
+        tileSize = canvas.width / gridSize;
+      }
+
+      function startGame() {
+        document.getElementById("menuScreen").classList.add("hidden");
+        document.getElementById("gameContainer").classList.add("active");
+        gameStartTime = Date.now();
+        ctaShown = false;
+        tutorialShown = false;
+        newGame();
+
+        // setTimeout(showTutorial, 1000);
+      }
+      function startGameLoop() {
+        setTimeout(() => {
+          if (!ctaShown) {
+            showCTA();
+          }
+        }, 15000);
+        isGameStart = true;
+      }
+      function backToMenu() {
+        document.getElementById("gameContainer").classList.remove("active");
+        document.getElementById("menuScreen").classList.remove("hidden");
+      }
+
+      function showTutorial() {
+        if (tutorialShown) return;
+        tutorialShown = true;
+
+        const wrapper = document.getElementById("canvasWrapper");
+
+        const x = 3 + Math.floor(Math.random() * 2);
+        const y = 3 + Math.floor(Math.random() * 2);
+
+        const centerX = x * tileSize + tileSize / 2;
+        const centerY = y * tileSize + tileSize / 2;
+
+        const highlight = document.createElement("div");
+        highlight.className = "tutorial-highlight";
+        highlight.style.left = centerX - tileSize + "px";
+        highlight.style.top = centerY - tileSize + "px";
+        highlight.style.width = tileSize * 2 + "px";
+        highlight.style.height = tileSize * 2 + "px";
+        wrapper.appendChild(highlight);
+
+        const text = document.createElement("div");
+        text.className = "tutorial-text";
+        text.textContent = "👆 Touch Here!";
+        text.style.left = centerX + "px";
+        text.style.top = centerY - tileSize * 2 + "px";
+        text.style.transform = "translateX(-50%)";
+        wrapper.appendChild(text);
+
+        setTimeout(() => {
+          highlight.remove();
+          text.remove();
+        }, 3000);
+      }
+
+      function showCTA() {
+        ctaShown = true;
+        document.getElementById("ctaOverlay").classList.add("show");
+        document.getElementById("ctaPopup").classList.add("show");
+        if (moves <= 0) {
+          document.getElementById("ctaBtn").classList.add("hidden");
+        }
+      }
+
+      function closeCTA() {
+        document.getElementById("ctaOverlay").classList.remove("show");
+        document.getElementById("ctaPopup").classList.remove("show");
+      }
+
+      function downloadApp() {
+        window.location.href = "https://play.google.com/store/games?hl=en";
+        closeCTA();
+      }
+
+      function createGrid() {
+        grid = [];
+        for (let y = 0; y < gridSize; y++) {
+          grid[y] = [];
+          for (let x = 0; x < gridSize; x++) {
+            grid[y][x] = {
+              type: getRandomCandy(),
+              x: x,
+              y: y,
+              falling: false,
+              offsetY: 0,
+              special: false,
+            };
+          }
+        }
+
+        const specialCount = 3 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < specialCount; i++) {
+          const x = Math.floor(Math.random() * gridSize);
+          const y = Math.floor(Math.random() * gridSize);
+          grid[y][x].type = SPECIAL_CANDY;
+          grid[y][x].special = true;
+        }
+
+        removeInitialMatches();
+      }
+
+      function getRandomCandy() {
+        return candyTypes[Math.floor(Math.random() * candyTypes.length)];
+      }
+
+      function removeInitialMatches() {
+        let hasMatch = true;
+        while (hasMatch) {
+          hasMatch = false;
+          for (let y = 0; y < gridSize; y++) {
+            for (let x = 0; x < gridSize; x++) {
+              if (!grid[y][x].special && checkMatchAt(x, y, false)) {
+                grid[y][x].type = getRandomCandy();
+                hasMatch = true;
+              }
+            }
+          }
+        }
+      }
+
+      function checkMatchAt(x, y, countMatch = true) {
+        const candy = grid[y][x];
+        if (candy.special) return false;
+
+        let horizontalMatch = 1;
+        let verticalMatch = 1;
+
+        for (
+          let i = x - 1;
+          i >= 0 && grid[y][i].type === candy.type && !grid[y][i].special;
+          i--
+        )
+          horizontalMatch++;
+        for (
+          let i = x + 1;
+          i < gridSize && grid[y][i].type === candy.type && !grid[y][i].special;
+          i++
+        )
+          horizontalMatch++;
+        for (
+          let i = y - 1;
+          i >= 0 && grid[i][x].type === candy.type && !grid[i][x].special;
+          i--
+        )
+          verticalMatch++;
+        for (
+          let i = y + 1;
+          i < gridSize && grid[i][x].type === candy.type && !grid[i][x].special;
+          i++
+        )
+          verticalMatch++;
+
+        return horizontalMatch >= 3 || verticalMatch >= 3;
+      }
+
+      function findMatches() {
+        const matches = [];
+        const checked = new Set();
+
+        for (let y = 0; y < gridSize; y++) {
+          for (let x = 0; x < gridSize; x++) {
+            if (checked.has(`${x},${y}`) || grid[y][x].special) continue;
+
+            const candy = grid[y][x];
+            const match = [{ x, y }];
+
+            let right = x + 1;
+            while (
+              right < gridSize &&
+              grid[y][right].type === candy.type &&
+              !grid[y][right].special
+            ) {
+              match.push({ x: right, y });
+              right++;
+            }
+
+            if (match.length >= 3) {
+              matches.push(...match);
+              match.forEach((m) => checked.add(`${m.x},${m.y}`));
+            }
+          }
+        }
+
+        for (let x = 0; x < gridSize; x++) {
+          for (let y = 0; y < gridSize; y++) {
+            if (checked.has(`${x},${y}`) || grid[y][x].special) continue;
+
+            const candy = grid[y][x];
+            const match = [{ x, y }];
+
+            let down = y + 1;
+            while (
+              down < gridSize &&
+              grid[down][x].type === candy.type &&
+              !grid[down][x].special
+            ) {
+              match.push({ x, y: down });
+              down++;
+            }
+
+            if (match.length >= 3) {
+              matches.push(...match);
+              match.forEach((m) => checked.add(`${m.x},${m.y}`));
+            }
+          }
+        }
+
+        return [...new Set(matches.map((m) => JSON.stringify(m)))].map((m) =>
+          JSON.parse(m)
+        );
+      }
+
+      function removeMatches(matches) {
+        matches.forEach((m) => {
+          const x = m.x * tileSize + tileSize / 2;
+          const y = m.y * tileSize + tileSize / 2;
+          createParticle(x, y, "+100");
+          grid[m.y][m.x].type = null;
+        });
+        const audio = new Audio("./sfx/shriking.wav");
+        audio.volume = 0.2; // Replace with your sound file path
+        audio.play();
+        score += matches.length * 100;
+        updateScore();
+
+        if (matches.length >= 8) {
+          const audio = new Audio("./sfx/amazing.wav");
+          audio.volume = 0.2;
+          audio.play();
+          showCombo("INCREDIBLE!");
+        } else if (matches.length >= 5) {
+          const audio = new Audio("./sfx/amazing.wav");
+          audio.volume = 0.2;
+          audio.play();
+          showCombo("AMAZING!");
+        } else if (matches.length >= 4) {
+          const audio = new Audio("./sfx/amazing.wav");
+          audio.volume = 0.2;
+          audio.play();
+          showCombo("GREAT!");
+        }
+      }
+
+      function destroyAllOfType(candyType, originX, originY) {
+        const matches = [];
+        const centerX = originX * tileSize + tileSize / 2;
+        const centerY = originY * tileSize + tileSize / 2;
+
+        createExplosion(centerX, centerY);
+
+        for (let y = 0; y < gridSize; y++) {
+          for (let x = 0; x < gridSize; x++) {
+            if (grid[y][x].type === candyType && !grid[y][x].special) {
+              matches.push({ x, y });
+
+              const px = x * tileSize + tileSize / 2;
+              const py = y * tileSize + tileSize / 2;
+              createExplosion(px, py);
+
+              setTimeout(() => {
+                createParticle(px, py, "+500");
+              }, 100);
+            }
+          }
+        }
+
+        if (matches.length > 0) {
+          showCombo("💥 SUPER BLAST! 💥");
+          score += matches.length * 500;
+          updateScore();
+
+          setTimeout(() => {
+            matches.forEach((m) => {
+              grid[m.y][m.x].type = null;
+            });
+            dropCandies();
+            animate();
+          }, 300);
+        } else {
+          isAnimating = false;
+        }
+      }
+
+      function createExplosion(x, y) {
+        const wrapper = document.getElementById("canvasWrapper");
+        const explosion = document.createElement("div");
+        explosion.className = "explosion";
+        explosion.style.left = x - 50 + "px";
+        explosion.style.top = y - 50 + "px";
+        wrapper.appendChild(explosion);
+        setTimeout(() => explosion.remove(), 600);
+      }
+
+      function createParticle(x, y, text) {
+        const wrapper = document.getElementById("canvasWrapper");
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        particle.textContent = text;
+        particle.style.left = x + "px";
+        particle.style.top = y + "px";
+        particle.style.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        wrapper.appendChild(particle);
+        setTimeout(() => particle.remove(), 1000);
+      }
+
+      function showCombo(text) {
+        const wrapper = document.getElementById("canvasWrapper");
+        const combo = document.createElement("div");
+        combo.className = "combo-text";
+        combo.textContent = text;
+        wrapper.appendChild(combo);
+        setTimeout(() => combo.remove(), 800);
+      }
+
+      function dropCandies() {
+        for (let x = 0; x < gridSize; x++) {
+          let emptySpaces = 0;
+          for (let y = gridSize - 1; y >= 0; y--) {
+            if (grid[y][x].type === null) {
+              emptySpaces++;
+            } else if (emptySpaces > 0) {
+              grid[y + emptySpaces][x] = grid[y][x];
+              grid[y + emptySpaces][x].y = y + emptySpaces;
+              grid[y][x] = {
+                type: null,
+                x,
+                y,
+                falling: false,
+                offsetY: 0,
+                special: false,
+              };
+            }
+          }
+
+          for (let i = 0; i < emptySpaces; i++) {
+            const newCandy = {
+              type: getRandomCandy(),
+              x: x,
+              y: i,
+              falling: true,
+              offsetY: -tileSize * (emptySpaces - i),
+              special: false,
+            };
+
+            if (Math.random() < 0.05) {
+              newCandy.type = SPECIAL_CANDY;
+              newCandy.special = true;
+            }
+
+            grid[i][x] = newCandy;
+          }
+        }
+      }
+
+      function animateFall() {
+        let animating = false;
+        for (let y = 0; y < gridSize; y++) {
+          for (let x = 0; x < gridSize; x++) {
+            if (grid[y][x] && grid[y][x].falling) {
+              grid[y][x].offsetY += 20;
+              if (grid[y][x].offsetY >= 0) {
+                grid[y][x].offsetY = 0;
+                grid[y][x].falling = false;
+              } else {
+                animating = true;
+              }
+            }
+          }
+        }
+        return animating;
+      }
+
+      function drawGrid() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let y = 0; y < gridSize; y++) {
+          for (let x = 0; x < gridSize; x++) {
+            const candy = grid[y][x];
+            if (!candy || !candy.type) continue;
+
+            const drawX = x * tileSize;
+            const drawY = y * tileSize + (candy.offsetY || 0);
+
+            ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+            ctx.fillRect(drawX + 2, drawY + 2, tileSize - 4, tileSize - 4);
+
+            if (
+              selectedCandy &&
+              selectedCandy.x === x &&
+              selectedCandy.y === y
+            ) {
+              ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+              ctx.fillRect(drawX, drawY, tileSize, tileSize);
+            }
+
+            if (candy.special) {
+              ctx.save();
+              ctx.shadowBlur = 10;
+
+              const gradient = ctx.createLinearGradient(
+                drawX,
+                drawY,
+                drawX + tileSize,
+                drawY + tileSize
+              );
+              gradient.addColorStop(0, "red");
+              gradient.addColorStop(0.16, "orange");
+              gradient.addColorStop(0.33, "yellow");
+              gradient.addColorStop(0.5, "green");
+              gradient.addColorStop(0.66, "blue");
+              gradient.addColorStop(0.83, "indigo");
+              gradient.addColorStop(1, "violet");
+
+              ctx.fillStyle = gradient;
+              ctx.fillRect(drawX + 5, drawY + 5, tileSize - 10, tileSize - 10);
+
+              ctx.restore();
+            }
+
+            ctx.font = `${tileSize * 0.7}px Arial`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              candy.type,
+              drawX + tileSize / 2,
+              drawY + tileSize / 2
+            );
+          }
+        }
+      }
+
+      function animate() {
+        const animating = animateFall();
+        drawGrid();
+
+        if (animating) {
+          requestAnimationFrame(animate);
+        } else {
+          const matches = findMatches();
+          if (matches.length > 0) {
+            setTimeout(() => {
+              removeMatches(matches);
+              dropCandies();
+              animate();
+            }, 300);
+          } else {
+            isAnimating = false;
+          }
+        }
+      }
+
+      canvas.addEventListener("click", (e) => {
+        if (isAnimating || moves <= 0) return;
+        if (!isGameStart) {
+          startGameLoop();
+        }
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.floor((e.clientX - rect.left) / (rect.width / gridSize));
+        const y = Math.floor((e.clientY - rect.top) / (rect.height / gridSize));
+
+        if (!selectedCandy) {
+          selectedCandy = { x, y };
+          drawGrid();
+        } else {
+          const dx = Math.abs(selectedCandy.x - x);
+          const dy = Math.abs(selectedCandy.y - y);
+
+          if ((dx === 1 && dy === 0) || (dx === 0 && dy === 1)) {
+            swapCandies(selectedCandy.x, selectedCandy.y, x, y);
+          }
+          selectedCandy = null;
+          drawGrid();
+        }
+      });
+
+      function swapCandies(x1, y1, x2, y2) {
+        const candy1 = grid[y1][x1];
+        const candy2 = grid[y2][x2];
+
+        if (candy1.special && !candy2.special) {
+          const audio = new Audio("./sfx/shrinking.wav");
+          audio.volume = 0.2;
+          audio.play();
+          const targetType = candy2.type;
+          grid[y1][x1].type = null;
+          moves--;
+          updateMoves();
+          isAnimating = true;
+          destroyAllOfType(targetType, x1, y1);
+          return;
+        } else if (candy2.special && !candy1.special) {
+          const audio = new Audio("./sfx/shrinking.wav");
+          audio.volume = 0.2;
+          audio.play();
+          const targetType = candy1.type;
+          grid[y2][x2].type = null;
+          moves--;
+          updateMoves();
+          isAnimating = true;
+          destroyAllOfType(targetType, x2, y2);
+          return;
+        } else if (candy1.special && candy2.special) {
+          showCombo("🌟 MEGA BLAST! 🌟");
+          const audio = new Audio("./sfx/shrinking.wav");
+          audio.volume = 0.2;
+          audio.play();
+          grid[y1][x1].type = null;
+          grid[y2][x2].type = null;
+          moves--;
+          updateMoves();
+          isAnimating = true;
+
+          const matches = [];
+          for (let y = 0; y < gridSize; y++) {
+            for (let x = 0; x < gridSize; x++) {
+              if (Math.random() < 0.6) {
+                matches.push({ x, y });
+              }
+            }
+          }
+
+          setTimeout(() => {
+            removeMatches(matches);
+            dropCandies();
+            animate();
+          }, 300);
+          return;
+        }
+
+        const temp = grid[y1][x1].type;
+        const tempSpecial = grid[y1][x1].special;
+        grid[y1][x1].type = grid[y2][x2].type;
+        grid[y1][x1].special = grid[y2][x2].special;
+        grid[y2][x2].type = temp;
+        grid[y2][x2].special = tempSpecial;
+
+        drawGrid();
+
+        const matches = findMatches();
+        if (matches.length > 0) {
+          moves--;
+          updateMoves();
+          isAnimating = true;
+          setTimeout(() => {
+            removeMatches(matches);
+            dropCandies();
+            animate();
+          }, 300);
+        } else {
+          const temp = grid[y1][x1].type;
+          const tempSpecial = grid[y1][x1].special;
+          grid[y1][x1].type = grid[y2][x2].type;
+          grid[y1][x1].special = grid[y2][x2].special;
+          grid[y2][x2].type = temp;
+          grid[y2][x2].special = tempSpecial;
+          drawGrid();
+        }
+      }
+
+      function updateScore() {
+        document.getElementById("scoreCount").textContent = score;
+      }
+
+      function updateMoves() {
+        document.getElementById("moveCount").textContent = moves;
+        if (moves <= 0) {
+          setTimeout(() => {
+            showCTA();
+          }, 500);
+        }
+      }
+
+      function newGame() {
+        score = 0;
+        moves = 30;
+        selectedCandy = null;
+        isAnimating = false;
+        updateScore();
+        updateMoves();
+        initCanvas();
+        createGrid();
+        drawGrid();
+      }
+
+      window.addEventListener("resize", () => {
+        initCanvas();
+        drawGrid();
+      });
+    </script>
+  </body>
+</html>
